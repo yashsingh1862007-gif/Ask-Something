@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Just One Question ❤️</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: radial-gradient(circle at top, #3b1339 0%, #16091c 65%, #0c0510 100%);
+      color: #fff;
+      overflow: hidden;
+      padding: 20px;
+      position: relative;
+    }
+
+    /* Ambient Background Petals / Hearts */
+    .ambient-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .ambient-item {
+      position: absolute;
+      bottom: -40px;
+      opacity: 0.45;
+      animation: floatUp linear infinite;
+    }
+
+    @keyframes floatUp {
+      0% {
+        transform: translateY(0) scale(0.85) rotate(0deg);
+        opacity: 0;
+      }
+      15% { opacity: 0.65; }
+      85% { opacity: 0.65; }
+      100% {
+        transform: translateY(-112vh) scale(1.25) rotate(360deg);
+        opacity: 0;
+      }
+    }
+
+    /* Fireworks & Flowers Canvas */
+    #fxCanvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    /* Flash for Crackers */
+    .cracker-flash {
+      position: fixed;
+      inset: 0;
+      background: rgba(255, 225, 160, 0.22);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 3;
+      transition: opacity 0.12s ease;
+    }
+
+    .cracker-flash.active {
+      opacity: 1;
+    }
+
+    /* Main Card */
+    .card {
+      position: relative;
+      z-index: 4;
+      width: 100%;
+      max-width: 450px;
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 28px;
+      padding: 40px 28px;
+      text-align: center;
+      box-shadow: 0 25px 65px rgba(0, 0, 0, 0.55);
+      transition: transform 0.35s ease, opacity 0.35s ease;
+    }
+
+    .emoji {
+      font-size: 58px;
+      margin-bottom: 14px;
+      display: inline-block;
+      animation: pulse 1.8s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.12); }
+    }
+
+    h1 {
+      font-size: 25px;
+      font-weight: 700;
+      line-height: 1.35;
+      margin-bottom: 12px;
+      background: linear-gradient(90deg, #ff9a9e, #fecfef, #ffd166, #ff9a9e);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    p.subtitle {
+      font-size: 14px;
+      color: rgba(255, 255, 255, 0.8);
+      margin-bottom: 30px;
+      min-height: 22px;
+    }
+
+    .buttons {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      border: none;
+      outline: none;
+      cursor: pointer;
+      padding: 13px 32px;
+      border-radius: 50px;
+      font-size: 16px;
+      font-weight: 600;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    #yesBtn {
+      background: linear-gradient(135deg, #ff4d79, #ff85a1);
+      color: #fff;
+      box-shadow: 0 10px 28px rgba(255, 77, 121, 0.5);
+    }
+
+    #yesBtn:hover {
+      transform: scale(1.08);
+      box-shadow: 0 14px 34px rgba(255, 77, 121, 0.72);
+    }
+
+    #noBtn {
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.26);
+      transition: left 0.2s ease, top 0.2s ease, transform 0.2s ease;
+    }
+
+    /* Success State */
+    .hidden {
+      display: none;
+    }
+
+    .bouquet {
+      font-size: 64px;
+      margin: 10px 0 14px;
+      animation: sway 2.4s ease-in-out infinite;
+    }
+
+    @keyframes sway {
+      0%, 100% { transform: rotate(-4deg) scale(1); }
+      50% { transform: rotate(4deg) scale(1.06); }
+    }
+
+    .flower-row {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      font-size: 28px;
+      margin: 14px 0 18px;
+    }
+
+    .flower-row span {
+      display: inline-block;
+      animation: popIn 0.5s ease backwards;
+    }
+
+    .flower-row span:nth-child(2) { animation-delay: 0.08s; }
+    .flower-row span:nth-child(3) { animation-delay: 0.16s; }
+    .flower-row span:nth-child(4) { animation-delay: 0.24s; }
+    .flower-row span:nth-child(5) { animation-delay: 0.32s; }
+
+    @keyframes popIn {
+      from { transform: scale(0) translateY(10px); opacity: 0; }
+      to { transform: scale(1) translateY(0); opacity: 1; }
+    }
+
+    .success-msg {
+      font-size: 15px;
+      line-height: 1.7;
+      color: rgba(255, 255, 255, 0.9);
+    }
+
+    .replay-btn {
+      margin-top: 22px;
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 10px 24px;
+      font-size: 14px;
+    }
+
+    .replay-btn:hover {
+      background: rgba(255, 255, 255, 0.24);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="ambient-layer" id="ambientLayer"></div>
+  <div class="cracker-flash" id="crackerFlash"></div>
+  <canvas id="fxCanvas"></canvas>
+
+  <!-- Question Card -->
+  <div class="card" id="questionCard">
+    <div class="emoji">💐💖</div>
+    <h1>Hey, I’ve wanted to ask you this for a while, but I never had the courage. Would you like to be my girlfriend?</h1>
+    <p class="subtitle" id="subtitle">Choose wisely... the No button is shy 😉</p>
+
+    <div class="buttons">
+      <button id="yesBtn">Yes</button>
+      <button id="noBtn">No</button>
+    </div>
+  </div>
+
+  <!-- Success Card -->
+  <div class="card hidden" id="successCard">
+    <div class="bouquet">💐</div>
+    <h1>Yay! You Made My Day!</h1>
+    <div class="flower-row">
+      <span>🌹</span>
+      <span>🌷</span>
+      <span>🌸</span>
+      <span>🌻</span>
+      <span>🌺</span>
+    </div>
+    <p class="success-msg">
+      Every skyshot and flower in the sky is for you.<br>
+      Thank you for saying Yes ❤️
+    </p>
+    <button class="replay-btn" id="replayBtn">Celebrate Again ✨</button>
+  </div>
+
+  <script>
+    // 1. Ambient Floating Hearts & Petals
+    const ambientLayer = document.getElementById('ambientLayer');
+    const ambientSymbols = ['🌸', '💖', '🌹', '✨', '🌷'];
+
+    for (let i = 0; i < 18; i++) {
+      const el = document.createElement('span');
+      el.className = 'ambient-item';
+      el.textContent = ambientSymbols[Math.floor(Math.random() * ambientSymbols.length)];
+      el.style.left = Math.random() * 100 + 'vw';
+      el.style.fontSize = (14 + Math.random() * 18) + 'px';
+      el.style.animationDuration = (7 + Math.random() * 7) + 's';
+      el.style.animationDelay = (Math.random() * 6) + 's';
+      ambientLayer.appendChild(el);
+    }
+
+    // 2. Runaway "No" Button
+    const noBtn = document.getElementById('noBtn');
+    const yesBtn = document.getElementById('yesBtn');
+    const subtitle = document.getElementById('subtitle');
+    const questionCard = document.getElementById('questionCard');
+    const successCard = document.getElementById('successCard');
+    const replayBtn = document.getElementById('replayBtn');
+
+    const teases = [
+      'Nice try! Catch it if you can 😜',
+      'Wrong button! Tap Yes for flowers 💐',
+      'No is taking a vacation right now 😂',
+      'Almost had it! Try Yes instead ❤️',
+      'That button refuses to cooperate 😉'
+    ];
+
+    let escapes = 0;
+    let yesScale = 1;
+
+    function runAwayNo() {
+      const pad = 24;
+      const rect = noBtn.getBoundingClientRect();
+      const maxX = Math.max(pad, window.innerWidth - rect.width - pad);
+      const maxY = Math.max(pad, window.innerHeight - rect.height - pad);
+
+      const x = Math.floor(pad + Math.random() * (maxX - pad));
+      const y = Math.floor(pad + Math.random() * (maxY - pad));
+
+      noBtn.style.position = 'fixed';
+      noBtn.style.left = x + 'px';
+      noBtn.style.top = y + 'px';
+      noBtn.style.zIndex = '10';
+
+      subtitle.textContent = teases[escapes % teases.length];
+      escapes++;
+
+      if (yesScale < 1.38) {
+        yesScale += 0.06;
+        yesBtn.style.transform = `scale(${yesScale})`;
+      }
+    }
+
+    noBtn.addEventListener('mouseenter', runAwayNo);
+    noBtn.addEventListener('touchstart', (e) => {
+      e.preventDefault();
+      runAwayNo();
+    }, { passive: false });
+    noBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      runAwayNo();
+    });
+
+    // 3. Skyshots, Crackers & Flower Shower Canvas
+    const canvas = document.getElementById('fxCanvas');
+    const ctx = canvas.getContext('2d');
+    const flash = document.getElementById('crackerFlash');
+
+    function resize() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    const rockets = [];
+    const sparks = [];
+    const flowers = [];
+    const flowerEmojis = ['🌹', '🌷', '🌸', '🌻', '🌺', '💐', '🪷'];
+    const palette = ['#ff4d79', '#ffd166', '#ff9a9e', '#72efdd', '#c77dff', '#ffffff'];
+
+    let celebrationActive = false;
+    let launchTimer = null;
+
+    function launchSkyshot() {
+      const startX = canvas.width * (0.15 + Math.random() * 0.7);
+      const targetY = canvas.height * (0.16 + Math.random() * 0.34);
+      rockets.push({
+        x: startX,
+        y: canvas.height + 10,
+        targetY,
+        speed: 8 + Math.random() * 4,
+        color: palette[Math.floor(Math.random() * palette.length)]
+      });
+    }
+
+    function burstCracker(x, y, color) {
+      // Subtle cracker flash
+      flash.classList.add('active');
+      setTimeout(() => flash.classList.remove('active'), 110);
+
+      // Fireworks sparks
+      const count = 58;
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.2;
+        const speed = 2.2 + Math.random() * 6.2;
+        sparks.push({
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          alpha: 1,
+          decay: 0.014 + Math.random() * 0.014,
+          size: 2.2 + Math.random() * 2.8,
+          color: Math.random() > 0.25 ? color : '#ffd166'
+        });
+      }
+
+      // Flower burst particles
+      for (let i = 0; i < 6; i++) {
+        flowers.push({
+          x,
+          y,
+          vx: (Math.random() - 0.5) * 5.5,
+          vy: -2 - Math.random() * 4,
+          rot: Math.random() * 360,
+          vRot: (Math.random() - 0.5) * 8,
+          size: 20 + Math.random() * 14,
+          emoji: flowerEmojis[Math.floor(Math.random() * flowerEmojis.length)],
+          alpha: 1
+        });
+      }
+    }
+
+    function spawnFlowerRain() {
+      for (let i = 0; i < 3; i++) {
+        flowers.push({
+          x: Math.random() * canvas.width,
+          y: -30,
+          vx: (Math.random() - 0.5) * 1.4,
+          vy: 1.8 + Math.random() * 2.4,
+          rot: Math.random() * 360,
+          vRot: (Math.random() - 0.5) * 4,
+          size: 22 + Math.random() * 16,
+          emoji: flowerEmojis[Math.floor(Math.random() * flowerEmojis.length)],
+          alpha: 0.95
+        });
+      }
+    }
+
+    function loopFX() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Rockets (skyshots going up)
+      for (let i = rockets.length - 1; i >= 0; i--) {
+        const r = rockets[i];
+        ctx.beginPath();
+        ctx.arc(r.x, r.y, 3.2, 0, Math.PI * 2);
+        ctx.fillStyle = r.color;
+        ctx.fill();
+
+        r.y -= r.speed;
+        if (r.y <= r.targetY) {
+          burstCracker(r.x, r.y, r.color);
+          rockets.splice(i, 1);
+        }
+      }
+
+      // Sparks (patake bursts)
+      for (let i = sparks.length - 1; i >= 0; i--) {
+        const s = sparks[i];
+        s.x += s.vx;
+        s.y += s.vy;
+        s.vy += 0.08; // gravity
+        s.vx *= 0.985;
+        s.alpha -= s.decay;
+
+        if (s.alpha <= 0) {
+          sparks.splice(i, 1);
+          continue;
+        }
+
+        ctx.save();
+        ctx.globalAlpha = s.alpha;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
+        ctx.fillStyle = s.color;
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Flowers
+      for (let i = flowers.length - 1; i >= 0; i--) {
+        const f = flowers[i];
+        f.x += f.vx;
+        f.y += f.vy;
+        f.vy += 0.025;
+        f.rot += f.vRot;
+
+        if (f.y > canvas.height + 60) {
+          flowers.splice(i, 1);
+          continue;
+        }
+
+        ctx.save();
+        ctx.globalAlpha = f.alpha;
+        ctx.translate(f.x, f.y);
+        ctx.rotate((f.rot * Math.PI) / 180);
+        ctx.font = `${f.size}px serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(f.emoji, 0, 0);
+        ctx.restore();
+      }
+
+      if (celebrationActive || rockets.length || sparks.length || flowers.length) {
+        requestAnimationFrame(loopFX);
+      }
+    }
+
+    function startCelebration() {
+      celebrationActive = true;
+      clearInterval(launchTimer);
+
+      // Immediate opening volley
+      launchSkyshot();
+      setTimeout(launchSkyshot, 220);
+      setTimeout(launchSkyshot, 450);
+      spawnFlowerRain();
+
+      let ticks = 0;
+      launchTimer = setInterval(() => {
+        launchSkyshot();
+        spawnFlowerRain();
+        ticks++;
+        if (ticks >= 18) {
+          clearInterval(launchTimer);
+          celebrationActive = false;
+        }
+      }, 520);
+
+      requestAnimationFrame(loopFX);
+    }
+
+    yesBtn.addEventListener('click', () => {
+      questionCard.classList.add('hidden');
+      noBtn.classList.add('hidden');
+      successCard.classList.remove('hidden');
+      startCelebration();
+    });
+
+    replayBtn.addEventListener('click', startCelebration);
+  </script>
+</body>
+</html>
